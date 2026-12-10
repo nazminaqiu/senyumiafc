@@ -2,8 +2,9 @@
   'use strict';
   const q = id => document.getElementById(id);
   const cfg=window.SENYUMIA_CONFIG||{};
-  // Internal Supabase Auth identifier only; it is not an inbox or a credential.
-  const ADMIN_USERNAME = "admin", ADMIN_AUTH_ID = "admin@senyumia.example";
+  const ADMIN_USERNAME = "admin";
+  const adminEmail = String(cfg.adminEmail || "").trim().toLowerCase();
+  const emailConfigured = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(adminEmail) && !/\.(example|test|invalid|localhost)$/.test(adminEmail) && !/@example\.(com|net|org)$/.test(adminEmail);
   const configured=/^https:\/\/[a-z0-9-]+\.supabase\.co$/.test(cfg.projectUrl||'') && /^sb_publishable_[A-Za-z0-9_-]+$/.test(cfg.publishableKey||'');
   const boardPath='/rest/v1/senyumia_board?id=eq.1&select=revision,updated_at,payload';
   let state=Rules.empty(),revision=-1,session=null,loading=false,writing=false,editor=null,seedEditor=null,sessionTimer;
@@ -30,7 +31,11 @@
     if(payload!==undefined)h['Content-Type']='application/json';
     const res=await fetch(cfg.projectUrl+path,{method,headers:h,cache:'no-store',signal:AbortSignal.timeout(12000),
       body:payload===undefined?undefined:JSON.stringify(payload)});
-    if(!res.ok){ const e=new Error('Permintaan gagal.');e.status=res.status;throw e; }
+    if(!res.ok){
+      const e=new Error('Permintaan gagal.');e.status=res.status;
+      if(path.startsWith('/auth/')){try{const b=await res.json();e.code=b.code||b.error_code;}catch{}}
+      throw e;
+    }
     if(res.status===204)return null;
     return res.json();
   }
@@ -133,7 +138,8 @@
     try{
       const fields=new FormData(form), username=String(fields.get('username')).trim().toLowerCase(), password=String(fields.get('password'));
       if(username!==ADMIN_USERNAME){error('loginError','Nama pengguna atau kata laluan tidak betul.');return;}
-      const result=await request('/auth/v1/token?grant_type=password',{method:'POST',payload:{email:ADMIN_AUTH_ID,password}});
+      if(!emailConfigured){error('loginError','Tetapkan adminEmail kepada alamat akaun Supabase yang sah dalam config.js.');return;}
+      const result=await request('/auth/v1/token?grant_type=password',{method:'POST',payload:{email:adminEmail,password}});
       if(typeof result.access_token!=='string'||!Number.isFinite(result.expires_in)||result.expires_in<=0)throw Error();
       const access=await request('/rest/v1/senyumia_admins?select=user_id&limit=1',{token:result.access_token});
       if(!q('loginDialog').open)return;
@@ -142,7 +148,18 @@
       }
       setSession({token:result.access_token,until:Date.now()+Math.max(0,result.expires_in-15)*1000});
       q('loginDialog').close();await refresh();
-    }catch(e){error('loginError',e.status===400||e.status===401?'Nama pengguna atau kata laluan tidak betul.':'Log masuk gagal. Semak sambungan dan tetapan Supabase.');}
+    }catch(e){
+      const info={
+        email_address_invalid:'Alamat akaun ditolak oleh Supabase. Semak adminEmail dalam config.js.',
+        email_not_confirmed:'Akaun admin belum disahkan dalam Supabase Authentication.',
+        invalid_credentials:'Semak kata laluan akaun Supabase yang sepadan dengan adminEmail.',
+        email_provider_disabled:'Log masuk e-mel belum diaktifkan dalam Supabase.',
+        user_banned:'Akaun ini disekat dalam Supabase.'
+      };
+      error('loginError',Object.hasOwn(info,e.code)?info[e.code]:e.status===429?
+        'Terlalu banyak cubaan. Tunggu beberapa minit sebelum cuba lagi.':
+        'Log masuk gagal. Semak tetapan Supabase dan cuba lagi.');
+    }
     finally{form.elements.password.value='';b.disabled=false;}
   });
   function openScore(match,ko){
