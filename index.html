@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; connect-src https://*.supabase.co; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="description" content="Jadual, keputusan dan kedudukan Senyumia Futsal Challenge 2026.">
+<title>Senyumia Futsal Challenge 2026</title>
+<link rel="stylesheet" href="./style.css">
+<script src="./config.js" defer></script>
+<script src="./rules.js" defer></script>
+<script src="./app.js?v=2" defer></script>
+</head>
+<body>
+<a class="skip" href="#utama">Langkau ke kandungan</a>
+<header class="bar"><div class="wrap bar-inner"><a class="wordmark" href="#utama"><span class="mark" aria-hidden="true">S</span> SENYUMIA <strong>FUTSAL</strong></a><button type="button" id="account" class="outline">Log masuk admin</button></div></header>
+<main id="utama" class="wrap">
+  <section class="hero" aria-labelledby="title">
+    <p class="eyebrow">KEJOHANAN ANTARA LORONG</p>
+    <h1 id="title">Senyumia Futsal<br><em>Challenge 2026</em></h1>
+    <p class="event-details">Sabtu, 12 Disember 2026 <span></span> Arena BBST @ Sepang</p>
+    <div class="event-stats"><div><strong>8</strong><small>Pasukan</small></div><div><strong id="leagueCount">0 / 28</strong><small>Keputusan liga</small></div><div><strong>12:55</strong><small>Separuh akhir</small></div></div>
+  </section>
+  <div class="sync"><p id="syncStatus" role="status">Memuatkan jadual…</p><button type="button" id="refresh" class="outline" hidden>Muat semula</button></div>
+  <nav class="nav" aria-label="Bahagian"><a href="#kedudukan">Kedudukan</a><a href="#perlawanan">Perlawanan</a><a href="#kalah-mati">Kalah mati</a></nav>
+  <section class="panel" id="kedudukan" aria-labelledby="leagueTitle">
+    <div class="section-head"><div><p class="eyebrow">PAPAN MATA</p><h2 id="leagueTitle">Kedudukan liga</h2></div><span class="pill" id="leagueState">Belum bermula</span></div>
+    <div class="table-scroll" tabindex="0" role="region" aria-label="Jadual kedudukan, boleh ditatal ke sisi"><table>
+      <thead><tr><th scope="col">No.</th><th scope="col">Pasukan</th><th scope="col">Mata</th><th scope="col">Main</th><th scope="col">Beza</th><th scope="col">Menang</th><th scope="col">Seri</th><th scope="col">Kalah</th><th scope="col">Jaring</th><th scope="col">Bolos</th></tr></thead>
+      <tbody id="standings"></tbody>
+    </table></div>
+    <p class="footnote">Tatal jadual ke sisi untuk statistik penuh. Menang 3 mata, seri 1, kalah 0. Susunan sementara: mata, beza gol, kemudian gol dijaringkan. Urusetia sahkan empat tempat teratas.</p>
+  </section>
+  <section class="panel" id="perlawanan" aria-labelledby="matchTitle">
+    <div class="section-head"><div><p class="eyebrow">JADUAL V4</p><h2 id="matchTitle">Perlawanan liga</h2></div><span class="pill">Waktu Malaysia</span></div>
+    <div class="filters"><label>Pasukan<select id="team"><option value="">Semua pasukan</option></select></label><label>Court<select id="court"><option value="">Semua court</option><option value="1">Court 1</option><option value="2">Court 2</option></select></label><label>Status<select id="matchStatus"><option value="">Semua status</option><option value="recorded">Ada skor</option><option value="open">Belum ada skor</option></select></label></div>
+    <p class="footnote" id="filterCount"></p><div class="match-grid" id="fixtures"></div>
+    <p class="footnote">Liga tamat pada 12:41. Setiap perlawanan: 6 minit + 1 minit rehat + 6 minit. Sela 3 minit antara slot liga.</p>
+  </section>
+  <section class="panel" id="kalah-mati" aria-labelledby="koTitle">
+    <div class="section-head"><div><p class="eyebrow">EMPAT PASUKAN TERATAS</p><h2 id="koTitle">Peringkat kalah mati</h2></div><button class="outline" id="seedBtn" type="button" hidden>Sahkan kedudukan 1–4</button></div>
+    <p id="seedHelp" class="footnote"></p><div class="match-grid" id="bracket"></div>
+    <p class="footnote">Jika seri, terus ke sepakan penalti. Acara dijangka tamat 13:45.</p>
+  </section>
+  <footer>12 Disember 2026 · Senyumia Futsal Challenge</footer>
+</main>
+<dialog id="loginDialog" aria-labelledby="loginTitle"><form id="loginForm">
+  <h2 id="loginTitle">Log masuk admin</h2><p>Peserta tak perlu log masuk untuk melihat keputusan.</p>
+  <label>Nama pengguna<input name="username" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" required></label>
+  <label>Kata laluan<input name="password" type="password" autocomplete="current-password" required></label>
+  <p class="error" id="loginError" role="alert" hidden></p>
+  <div class="actions"><button class="outline" data-close type="button">Batal</button><button type="submit">Log masuk</button></div>
+</form></dialog>
+<dialog id="scoreDialog" aria-labelledby="scoreTitle"><form id="scoreForm">
+  <h2 id="scoreTitle">Catat skor</h2><p id="scoreMeta"></p>
+  <div class="score-entry"><label><span id="homeLabel"></span><input name="home" inputmode="numeric" type="number" min="0" max="99" step="1" required></label><label><span id="awayLabel"></span><input name="away" inputmode="numeric" type="number" min="0" max="99" step="1" required></label></div>
+  <div id="pens" hidden><p>Skor seri. Masukkan keputusan penalti.</p><div class="score-entry"><label>Penalti A<input name="penHome" inputmode="numeric" type="number" min="0" max="99" step="1"></label><label>Penalti B<input name="penAway" inputmode="numeric" type="number" min="0" max="99" step="1"></label></div></div>
+  <p class="error" id="scoreError" role="alert" hidden></p>
+  <div class="actions"><button class="danger" id="eraseScore" type="button" hidden>Padam skor</button><button class="outline" data-close type="button">Batal</button><button type="submit">Simpan</button></div>
+</form></dialog>
+<dialog id="seedDialog" aria-labelledby="seedTitle"><form id="seedForm">
+  <h2 id="seedTitle">Sahkan empat pasukan teratas</h2><p>Jika masih terikat, pilih ikut keputusan rasmi urusetia. Setiap pasukan hanya boleh dipilih sekali.</p>
+  <div id="seedFields" class="score-entry"></div><p class="error" id="seedError" role="alert" hidden></p>
+  <div class="actions"><button class="outline" data-close type="button">Batal</button><button type="submit">Sahkan</button></div>
+</form></dialog>
+<noscript>Laman ini memerlukan JavaScript untuk memaparkan jadual dan skor.</noscript>
+</body></html>
